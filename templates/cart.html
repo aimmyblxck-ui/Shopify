@@ -27,7 +27,7 @@
                         <th>Price</th>
                         <th>Quantity</th>
                         <th>Subtotal</th>
-                        <th></th>
+                        <th>Remove</th>
                     </tr>
                 </thead>
 
@@ -64,32 +64,61 @@
                         </td>
 
                         <!-- Price -->
-                        <td>
+                        <td class="whitespace-nowrap">
                             ₦{{ item.product.price|floatformat:2 }}
                         </td>
 
                         <!-- Quantity -->
                         <td>
-                            {{ item.quantity }}
+                            <form method="POST"
+                                  action="{% url 'cart_update' item.product.id %}"
+                                  class="flex items-center gap-2">
+
+                                {% csrf_token %}
+
+                                <input
+                                    type="number"
+                                    name="quantity"
+                                    value="{{ item.quantity }}"
+                                    min="1"
+                                    max="{{ item.product.stock }}"
+                                    class="w-16 border rounded px-2 py-1"
+                                    required
+                                >
+
+                                <button type="submit"
+                                        class="text-sm font-semibold underline">
+                                    Update
+                                </button>
+
+                            </form>
                         </td>
 
                         <!-- Subtotal -->
-                        <td class="font-semibold">
+                        <td class="font-semibold whitespace-nowrap">
                             ₦{{ item.subtotal|floatformat:2 }}
                         </td>
 
                         <!-- Remove -->
                         <td class="text-right">
+
                             <form method="POST"
                                   action="{% url 'cart_remove' item.product.id %}">
+
                                 {% csrf_token %}
 
                                 <button type="submit"
-                                        class="remove-btn"
-                                        aria-label="Remove product">
-                                    <i data-lucide="x" class="w-4 h-4"></i>
+                                        class="remove-btn text-red-600 hover:text-red-800"
+                                        aria-label="Remove {{ item.product.name }}"
+                                        title="Remove product">
+
+                                    <i data-lucide="trash-2"
+                                       class="w-5 h-5"></i>
+
                                 </button>
+
                             </form>
+
                         </td>
 
                     </tr>
@@ -100,14 +129,14 @@
 
             </table>
 
-            <a href="{% url 'products' %}" class="link-arrow mt-6">
+            <a href="{% url 'products' %}" class="link-arrow mt-6 inline-block">
                 Continue shopping
             </a>
 
         </div>
 
         <!-- Order Summary -->
-        <aside class="summary-box">
+        <aside class="summary-box h-fit">
 
             <h2 class="text-lg font-bold mb-6">
                 Order Summary
@@ -130,8 +159,11 @@
 
             <a href="{% url 'checkout' %}"
                class="btn-primary w-full h-14 mt-6">
+
                 Proceed to Checkout
+
                 <i data-lucide="arrow-right" class="w-4 h-4"></i>
+
             </a>
 
             <p class="flex items-center justify-center gap-2 text-xs text-black/50 mt-4">
@@ -146,7 +178,10 @@
     {% else %}
 
     <!-- Empty Cart -->
-    <div class="empty-cart text-center">
+    <div class="empty-cart text-center py-20">
+
+        <i data-lucide="shopping-bag"
+           class="w-16 h-16 mx-auto mb-6 text-black/30"></i>
 
         <h2 class="text-2xl font-bold">
             Your cart is empty
@@ -156,7 +191,7 @@
             Looks like you haven't added anything yet.
         </p>
 
-        <a href="{% url 'products' %}" class="btn-primary mt-8">
+        <a href="{% url 'products' %}" class="btn-primary mt-8 inline-flex">
             Start Shopping
         </a>
 

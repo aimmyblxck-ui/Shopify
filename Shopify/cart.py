@@ -1,5 +1,6 @@
 
 from decimal import Decimal
+
 from .models import Product
 
 
@@ -20,11 +21,13 @@ class Cart:
 
         self.cart = cart
 
+    # SAVE CART
     def save(self):
 
         self.session[CART_SESSION_ID] = self.cart
         self.session.modified = True
 
+    # ADD PRODUCT
     def add(self, product, quantity=1):
 
         quantity = int(quantity)
@@ -37,9 +40,9 @@ class Cart:
 
         product_id = str(product.id)
 
-        current_quantity = self.cart.get(
-            product_id, {}
-        ).get('quantity', 0)
+        current_quantity = int(
+            self.cart.get(product_id, {}).get('quantity', 0)
+        )
 
         new_quantity = current_quantity + quantity
 
@@ -55,6 +58,7 @@ class Cart:
 
         self.save()
 
+    # UPDATE PRODUCT QUANTITY
     def update(self, product, quantity):
 
         quantity = int(quantity)
@@ -72,15 +76,17 @@ class Cart:
 
         product_id = str(product.id)
 
-        if product_id in self.cart:
+        if product_id not in self.cart:
+            raise ValueError("Product is not in your cart.")
 
-            self.cart[product_id] = {
-                'quantity': quantity,
-                'price': str(product.price)
-            }
+        self.cart[product_id] = {
+            'quantity': quantity,
+            'price': str(product.price)
+        }
 
-            self.save()
+        self.save()
 
+    # REMOVE PRODUCT
     def remove(self, product):
 
         product_id = str(product.id)
@@ -88,8 +94,12 @@ class Cart:
         if product_id in self.cart:
 
             del self.cart[product_id]
+
             self.save()
 
+        return True
+
+    # DISPLAY CART PRODUCTS
     def __iter__(self):
 
         product_ids = list(self.cart.keys())
@@ -103,6 +113,15 @@ class Cart:
             for product in products
         }
 
+        # Remove products that no longer exist.
+        missing_ids = set(product_ids) - set(product_map.keys())
+
+        for product_id in missing_ids:
+            self.cart.pop(product_id, None)
+
+        if missing_ids:
+            self.save()
+
         for product_id, item in self.cart.items():
 
             product = product_map.get(product_id)
@@ -112,7 +131,6 @@ class Cart:
 
             quantity = int(item['quantity'])
 
-            # Get current price from database.
             price = product.price
 
             subtotal = price * quantity
@@ -124,6 +142,7 @@ class Cart:
                 'subtotal': subtotal
             }
 
+    # TOTAL QUANTITY
     def __len__(self):
 
         return sum(
@@ -131,6 +150,7 @@ class Cart:
             for item in self.cart.values()
         )
 
+    # CART TOTAL
     def get_total_price(self):
 
         total = Decimal('0.00')
@@ -153,12 +173,13 @@ class Cart:
 
             quantity = int(item['quantity'])
 
-            # Never trust the session price.
             total += product.price * quantity
 
         return total
 
+    # CLEAR CART
     def clear(self):
 
         self.session.pop(CART_SESSION_ID, None)
         self.session.modified = True
+        self.cart = {}

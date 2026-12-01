@@ -26,7 +26,7 @@
 
   <!-- ===== Announcement bar ===== -->
   <div class="bg-ink text-paper text-xs tracking-widest uppercase text-center py-2.5">
-    Free Delivery on orders over $50
+    Free Delivery on orders over 50,000
   </div>
 
   <!-- ===== Sticky navbar ===== -->
@@ -42,12 +42,16 @@
       </ul>
       <div class="flex items-center gap-1 sm:gap-3">
         <button id="search-toggle" class="icon-btn" aria-label="Search"><i data-lucide="search"></i></button>
-        <a href="{% url 'cart' %}" class="icon-btn relative" aria-label="Cart">
-          <i data-lucide="shopping-bag"></i>
-          {# Django: {{ cart.count }} #}
-          <span id="cart-badge" class="cart-badge">2</span>
-        </a>
-        <a href="#" class="icon-btn hidden sm:inline-flex" aria-label="Account"><i data-lucide="user"></i></a>
+        
+<a href="{% url 'cart' %}" class="icon-btn relative" aria-label="Cart">
+    <i data-lucide="shopping-bag"></i>
+
+    <span id="cart-badge" class="cart-badge"
+          {% if cart_count == 0 %}style="display: none;"{% endif %}>
+        {{ cart_count|default:0 }}
+    </span>
+</a>
+
       </div>
     </nav>
     <!-- Search drawer -->
